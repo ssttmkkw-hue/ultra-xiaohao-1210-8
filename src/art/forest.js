@@ -267,7 +267,7 @@ export function* forestArt(bd, q) {
       const rr = RNG(1000 + k);
       for (let j = 0; j < 7; j++) leafClump(g, cw * (0.14 + rr() * 0.72), ch * (0.3 + rr() * 0.4), 70 + rr() * 80, rr, dk, 0.55, -2.3, 2.6);
       const b = taper; b(g, wobble(-20, ch * 0.42, cw + 20, ch * (0.35 + rr() * 0.3), rr, 6, 0.08), 26, 10, PC(dk.dark));
-      g.fillStyle = PC(dk.dark); g.fillRect(0, 0, cw, ch * 0.3);
+      { const gr = g.createLinearGradient(0, 0, 0, ch * 0.42); gr.addColorStop(0, PC(dk.dark)); gr.addColorStop(0.45, PC(dk.dark, 0.8)); gr.addColorStop(1, PC(dk.dark, 0)); g.fillStyle = gr; g.fillRect(0, 0, cw, ch * 0.42); }   // canopy shade melts downward, no hard band
       c = blur(c, 3.2 * A);
       bd.add('ff1', c, 300 + k * 520 + r() * 200, 1010, -cw / 2, -700 - r() * 50, { alpha: 0.97 });
       yield;
