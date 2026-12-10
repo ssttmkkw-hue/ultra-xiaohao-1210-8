@@ -385,7 +385,7 @@ const TYPES = {
   },
   // ------------------------------------------------------------------ the Heart
   heart: {
-    init(e, G, E) { e.open = 0; e.always = true; E.heart = e; e.beat = 0; },
+    init(e, G, E) { e.open = 0; e.rad = 0; e.always = true; E.heart = e; e.beat = 0; },
     hb: (e) => [e.x - 80, e.y - 250, e.x + 80, e.y],
     hit(e, src, G, E) { if (src.kind === 'burst' && E.boss.defeated && !E.ritual) E.beginRitual(); else if (!E.ritual) G.sparks(e.x, e.y - 130, 6, GOLD, 80, 0.5, 6); },
     update(e, dt, G, E) {
@@ -393,18 +393,18 @@ const TYPES = {
       if (E.boss.defeated && !E.ritual && Math.abs(p.x - e.x) < 170 && p.y > e.y - 120) G.say('ritual');
     },
     draw(e, b, pass, G, E) {
-      const T = E.T, o = e.open, live = Math.max(o, G.awaken, E.boss.defeated ? 0.35 : 0), c = [lerp(0.33, 1, live), lerp(0.32, 1, live), lerp(0.46, 1, live)];
+      const T = E.T, o = e.open, live = Math.max(o, G.awaken, E.boss.defeated ? 0.35 : 0), c = [lerp(0.33, 0.96, live), lerp(0.32, 0.87, live), lerp(0.46, 0.72, live)];
       const pulse = Math.pow(0.5 + 0.5 * Math.sin(e.beat * 2.6), 6), br = 1 + 0.012 * Math.sin(G.time * 1.2) + pulse * 0.012;
       if (pass === 1) {
         spr(b, T.heartBase, e.x, e.y + 6, 1, 0, c, 1, 0.9);
         for (const i of [0, 8, 1, 7, 2, 6, 3, 5, 4]) { const u = i - 4, a = u * lerp(0.05, 0.36, o) + Math.sin(G.time * 0.7 + i) * 0.012 * (1 + o * 2); spr(b, T.heartPetal, e.x + u * lerp(3, 10, o), e.y - 14, 0.86 * br * (1 - Math.abs(u) * 0.03), a, c, 1, lerp(0.85, 0.3, o)); }
       }
       if (pass === 3) {
-        const k = E.boss.defeated ? 0.35 : 0.06, a = k + pulse * (0.1 + k) + o * 0.9;
-        glow(b, G.S, e.x, e.y - 130, 120 + o * 260 + pulse * 30, GOLD, Math.min(1, a) * 0.8); if (o > 0.05) { glow(b, G.S, e.x, e.y - 110, 60 + o * 60, WHITE, o * 0.9); b.rot(G.S.spark, e.x, e.y - 110, 520 * o, 520 * o, G.time * 0.1, 0.5, 0.5, 1, 0.92, 0.7, 0.5 * o, 0, 1); }
+        const k = E.boss.defeated ? 0.35 : 0.06, rd = e.rad, a = k + pulse * (0.1 + k) + rd * 0.55;   // rd: the bloom's radiance, which flares then settles
+        glow(b, G.S, e.x, e.y - 130, 120 + rd * 190 + pulse * 30, GOLD, Math.min(1, a) * 0.7); if (rd > 0.03) { glow(b, G.S, e.x, e.y - 112, 46 + rd * 44, WHITE, rd * 0.55); b.rot(G.S.spark, e.x, e.y - 112, 440 * rd, 440 * rd, G.time * 0.1, 0.5, 0.5, 1, 0.92, 0.7, 0.34 * rd, 0, 1); }
       }
     },
-    light(e, L, G, E) { const o = e.open, k = E.boss.defeated ? 0.5 : 0.12; L.push({ x: e.x, y: e.y - 130, r: 260 + o * 900, c: GOLD, i: k + o * 1.5, shadow: o < 0.5, pen: 40 }); },
+    light(e, L, G, E) { const o = e.open, k = E.boss.defeated ? 0.5 : 0.12; L.push({ x: e.x, y: e.y - 130, r: 260 + o * 700, c: GOLD, i: k + e.rad * 0.9, shadow: o < 0.5, pen: 40 }); },
   },
   // ------------------------------------------------------------------ small fleeing lives
   moth: {
@@ -633,7 +633,7 @@ export class Entities {
   burst(x, y, rad) { for (const e of this.list) { if (e.dead || !e.H.hit || !e.H.hb) continue; const h = e.H.hb(e); if (!h) continue; const cx = clamp(x, h[0], h[2]), cy = clamp(y, h[1], h[3]); if (Math.hypot(cx - x, cy - y) < rad) e.H.hit(e, { kind: 'burst', dir: sgn((h[0] + h[2]) / 2 - x) }, this.G, this); } }
   onRespawn() {
     const b = this.boss; if (b && !b.defeated) { TYPES.umbra.reset(b); for (const l of this.lanterns) { l.fire = 0; l.cool = 0; } }
-    for (const e of this.list) if (e.H.enemy) { e.dead = false; e.x = e.hx; e.y = e.hy; e.H.init(e, this.G, this); }
+    for (const e of this.list) if (e.H.enemy && !e.gone) { e.dead = false; e.x = e.hx; e.y = e.hy; e.H.init(e, this.G, this); }
   }
   beginRitual() {
     const G = this.G; this.ritual = { t: 0, ring: 0 }; G.player.frozen = true; G.sfx('heartBloom'); G.flash = 0.2; G.ritual = true;
@@ -670,10 +670,11 @@ export class Entities {
   updateRitual(dt) {
     const G = this.G, r = this.ritual, h = this.heart, o = G.cam.override; r.t += dt;
     if (o) { o.w = r.done ? Math.max(0, o.w - dt * 0.4) : smoothstep(0, 2.6, r.t); o.zoom = lerp(0.68, 0.56, smoothstep(4, 11, r.t)); o.y = h.y - lerp(330, 420, smoothstep(4, 11, r.t)); if (r.done && o.w <= 0) G.cam.override = null; }
-    h.open = easeInOut(clamp((r.t - 0.8) / 6.5, 0, 1)); G.awaken = Math.max(G.awaken, easeInOut(clamp((r.t - 1.6) / 9.5, 0, 1)));
+    h.open = easeInOut(clamp((r.t - 0.8) / 6.5, 0, 1)); h.rad = smoothstep(0.8, 5.5, r.t) * lerp(1, 0.42, smoothstep(6.5, 11.5, r.t)); G.awaken = Math.max(G.awaken, easeInOut(clamp((r.t - 1.6) / 9.5, 0, 1)));
     if (r.t < 8) { r.ring -= dt; if (r.ring <= 0) { r.ring = 1.15; G.rings.push({ x: h.x, y: h.y - 130, t: 0, dur: 2.2, r0: 40, r1: 900, c: GOLD }); G.cam.shake(0.14); } }
     if (r.t < 10 && Math.random() < dt * 50) { const a = Math.random() * TAU, d = rnd(20, 90); G.parts.spawn({ reg: G.S.dot, add: 1, x: h.x + Math.cos(a) * d, y: h.y - 130 + Math.sin(a) * d, vx: Math.cos(a) * rnd(40, 260), vy: Math.sin(a) * rnd(40, 260) - 40, life: rnd(1.5, 3.5), s0: rnd(4, 9), s1: 2, r: 1, g: 0.9, b: 0.6, a: 0.9, drag: 0.8, wob: 12, wf: rnd(1, 2), fin: 0.05, fout: 0.6 }); }
     if (r.t > 1.4 && !r.fl) { r.fl = true; G.flash = 0.34; G.sfx('bloom'); }
+    if (r.t > 3 && !r.pure) { r.pure = true; for (const e of this.list) if (e.H.enemy && !e.dead) { e.dead = true; e.deadT = 0; e.gone = true; G.sparks(e.x, e.y - 20, 16, GOLD, 160, 1.2, 8, -60); } }   // the waking light dissolves what the blight made
     if (r.t > 12.5 && !r.done) { r.done = true; G.ended = true; G.player.frozen = false; G.say('end'); }
   }
   lights(L) { const G = this.G, v = G.view(); for (const e of this.list) { if (e.dead || !e.H.light) continue; if (Math.abs(e.x - v.x) > v.hw + 700 || Math.abs(e.y - v.y) > v.hh + 900) continue; e.H.light(e, L, G, this); } }

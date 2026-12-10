@@ -30,7 +30,7 @@ export class Player {
     while (Math.abs(rem) > 1e-4) {
       const s = clamp(rem, -4, 4); rem -= s;
       if (!this.hits(this.x + s, this.y)) { this.x += s; continue; }
-      let ok = false; const maxUp = this.onGround ? 12 : (this.vy >= 0 ? 6 : 0);
+      let ok = false; const maxUp = this.onGround ? 12 : (this.vy >= 0 && !(this.nubT > 0) ? 6 : 0);
       for (let up = 2; up <= maxUp; up += 2) if (!this.hits(this.x + s, this.y - up)) { this.x += s; this.y -= up; ok = true; break; }
       if (!ok) { // creep to contact
         const sg = Math.sign(s); let k = 0; while (k < 4 && !this.hits(this.x + sg, this.y)) { this.x += sg; k++; }
@@ -39,7 +39,7 @@ export class Player {
     }
   }
   moveY(dy) {
-    let rem = dy; this.landed = false; this.bonk = false;
+    let rem = dy, slips = 0; this.landed = false; this.bonk = false;
     while (Math.abs(rem) > 1e-4) {
       const s = clamp(rem, -4, 4); rem -= s;
       if (s > 0) {
@@ -47,6 +47,8 @@ export class Player {
         if (o) { this.y = o.y; this.landed = true; this.onOneway = true; return; }
         if (!this.hits(this.x, this.y + s)) { this.y += s; continue; }
         let k = 0; while (k < 4 && !this.hits(this.x, this.y + 1)) { this.y += 1; k++; }
+        const sd = slips < 4 ? this.nub() : 0;
+        if (sd) { this.x -= sd * 3; this.nubT = 0.14; slips++; rem += s; continue; }   // slip off a tiny wall nub instead of perching on it
         this.landed = true; this.onOneway = false; return;
       }
       if (!this.hits(this.x, this.y + s)) { this.y += s; continue; }
@@ -54,6 +56,13 @@ export class Player {
       for (const ox of [2, -2, 4, -4, 6, -6, 8, -8]) if (!this.hits(this.x + ox, this.y + s)) { this.x += ox; this.y += s; fixed = true; break; }
       if (!fixed) { this.bonk = true; return; }
     }
+  }
+  nub() { // standing on only a sliver of a wall's roughness? -> which side it is on
+    const t = this.t, x = this.x, y = this.y;
+    if (t.boxHits(x - 3, y, x + 3, y + 3)) return 0;
+    const r = t.boxHits(x + 3, y, x + HW, y + 3), l = t.boxHits(x - HW, y, x - 3, y + 3), sd = r && !l ? 1 : (l && !r ? -1 : 0);
+    if (!sd || !t.boxHits(sd > 0 ? x + HW : x - HW - 10, y - 30, sd > 0 ? x + HW + 10 : x - HW, y - 10) || this.hits(x - sd * 3, y)) return 0;
+    return sd;
   }
   touchingWall(dir) {
     const x0 = dir > 0 ? this.x + HW : this.x - HW - 2, x1 = x0 + 2, t = this.t;
@@ -74,6 +83,7 @@ export class Player {
     this.attackCd = Math.max(0, this.attackCd - dt); this.wallLock = Math.max(0, this.wallLock - dt); this.burstT = Math.max(0, this.burstT - dt);
     this.landT = Math.max(0, this.landT - dt); this.djT = Math.max(0, this.djT - dt); this.wjT = Math.max(0, this.wjT - dt); this.dropT = Math.max(0, this.dropT - dt);
     this.jumpHeldBoost = Math.max(0, (this.jumpHeldBoost || 0) - dt);
+    this.nubT = Math.max(0, (this.nubT || 0) - dt);
     if (this.attackT > 0) this.attackT = Math.max(0, this.attackT - dt);
     if (this.dead) { this.deadT += dt; this.vx = approach(this.vx, 0, 900 * dt); this.vy = Math.min(this.vy + 1500 * dt, 500); this.moveX(this.vx * dt); this.moveY(this.vy * dt); this.state = 'dead'; return; }
     if (this.energy < this.maxEnergy) { this.energyT += dt; if (this.energyT > 8) { this.energyT = 0; this.energy++; this.fx('energy'); } }
@@ -143,7 +153,7 @@ export class Player {
     this.moveX(this.vx * dt);
     if (this.hitWall) { if (this.dashT > 0) { this.dashT = Math.min(this.dashT, 0.02); } this.vx = 0; }
     if (wasGround && this.vy >= 0 && this.dashT <= 0) { // hug slopes going downhill
-      if (!this.hits(this.x, this.y + 1) && (this.hits(this.x, this.y + 13))) { let k = 0; while (k < 12 && !this.hits(this.x, this.y + 1)) { this.y += 1; k++; } }
+      if (!this.hits(this.x, this.y + 1) && (this.hits(this.x, this.y + 13))) { let k = 0; while (k < 12 && !this.hits(this.x, this.y + 1) && !(this.dropT <= 0 && this.oneway(this.x, this.y, this.y + 1))) { this.y += 1; k++; } }
     }
     this.moveY(this.vy * dt);
     if (this.bonk && this.vy < 0) this.vy = 0;

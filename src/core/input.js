@@ -33,6 +33,7 @@ export class Input {
     s.x = Math.max(-1, Math.min(1, x)); s.jump = jump; s.dash = dash; s.attack = attack; s.burst = burst; s.pause = pause; s.down = down;
     this.any = this._any; this._any = false;
   }
+  consume() { Object.assign(this.prev, this.s); }   // edges fire once per frame even when the frame is sub-stepped
   pressed(n) { return this.s[n] && !this.prev[n]; }
   released(n) { return !this.s[n] && this.prev[n]; }
 }

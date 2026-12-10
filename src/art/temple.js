@@ -135,7 +135,7 @@ export function* templeArt(bd, q) {
       if (i % 4 === 2) { g.globalCompositeOperation = 'destination-out'; blobPath(g, organic(x + ww, y0 - 30, 90, 120, r, 8, 0.35)); g.fill(); g.globalCompositeOperation = 'source-over'; } }
     c = blur(c, 2.4); bd.add('t0', c, AX, AY, -W / 2, -840);
     const [gc, gg] = mk(W, H, 0.08); for (let i = 0; i < 9; i++) { const x = 130 + i * 268; gg.fillStyle = radial(gg, x, 800, 0, 420, [[0, 'rgba(255,214,140,0.5)'], [1, 'rgba(255,200,120,0)']]); gg.fillRect(x - 420, 380, 840, 840); }
-    bd.add('t0', gc, AX, AY, -W / 2, -840, { add: 1, awaken: 1, alpha: 0.8 }); }
+    bd.add('t0', gc, AX, AY, -W / 2, -840, { add: 1, awaken: 1, alpha: 0.45 }); }
   yield;
   // ---- t1: a far colonnade carrying arches
   { const cols = many(3, (i) => { let [c, g] = mk(260, 1020, 0.45 * A); column(g, 130, 150, 1010, 96 + i * 10, RNG(2010 + i), SF, { flutes: 6 }); return blur(c, 1.2 * A); });
@@ -177,7 +177,7 @@ export function* templeArt(bd, q) {
       const [c2, g2] = mk(W, H, 0.6 * A), rr = RNG(2070); for (let i = 0; i < 26; i++) { const a = rr() * TAU, d = RR + 10 + rr() * 60; leafClump(g2, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 30 + rr() * 34, rr, GREEN, 0.8, -2.3, 1.3); }
       growth(g2, 200, 300, 1500, 120, rr, 1.6); growth(g2, 1000, 200, 1500, 120, rr, 1.6);
       bd.add('t2', c2, AX, AY, 486 - cx, -20 - cy, { awaken: 1 });
-      const [gc, gg] = mk(64, 64, 1); gg.fillStyle = radial(gg, 32, 32, 0, 32, [[0, 'rgba(255,232,170,0.85)'], [0.5, 'rgba(255,214,140,0.3)'], [1, 'rgba(255,200,120,0)']]); gg.fillRect(0, 0, 64, 64);
+      const [gc, gg] = mk(64, 64, 1); gg.fillStyle = radial(gg, 32, 32, 0, 32, [[0, 'rgba(255,226,160,0.34)'], [0.5, 'rgba(255,208,132,0.13)'], [1, 'rgba(255,200,120,0)']]); gg.fillRect(0, 0, 64, 64);
       bd.add('t2', gc, AX, AY, 486 - 700, -20 - 700, { add: 1, awaken: 1, w: 1400, h: 1400, pulse: [0.7, 0.15, 1] }); }
   }
   yield;
@@ -190,7 +190,7 @@ export function* templeArt(bd, q) {
   yield;
   // ---- foreground: soft dark masonry and hanging roots at the edges of the frame
   { const r = RNG(2100), dk = { dark: [256, 26, 3], mid: [254, 22, 5.5], lite: [248, 18, 9], rim: [240, 20, 16] };
-    for (const [cx, side] of [[-2856, 1], [-479, 1], [749, -1], [2862, -1]]) {
+    for (const [cx, side] of [[-2856, 1], [2862, -1]]) {   // only at the far ends: a foreground column in a doorway would hide the hero
       let [c, g] = mk(460, 1500, 0.35 * A); column(g, 230, -40, 1500, 250, r, dk, { flutes: 5, capital: false, base: false });
       for (let i = 0; i < 6; i++) { const pts = []; let px = 60 + r() * 340, py = 0; for (let s = 0; s <= 10; s++) { pts.push([px, py]); px += (r() - 0.5) * 30; py += 30 + r() * 30; } taper(g, pts, 6, 1.5, PC(dk.dark)); }
       c = blur(c, 5 * A); bd.add('tf', c, AX, AY, cx - 230, -880, { flip: side < 0, alpha: 0.96 });

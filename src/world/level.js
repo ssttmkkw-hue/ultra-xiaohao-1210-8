@@ -186,7 +186,7 @@ export function buildLevel() {
   L.ent('bouncer', 9440, 2420, { g });
   // forest mechanisms
   L.ent('bloom', 4466, 740, { g, id: 'bridge' });
-  L.ent('bridge', 4830, 776, { x0: 4560, x1: 5112, id: 'bridge' });
+  L.ent('bridge', 4830, 774, { x0: 4522, x1: 5138, id: 'bridge' });
   L.ent('thorns', 4820, 1250, { x0: 4630, x1: 5056, g });
   L.ent('thorns', 6190, 1280, { x0: 6040, x1: 6340, g });
   // enemies

@@ -19,6 +19,7 @@ const S = require('./scenarios.js');
   const st = () => pg.evaluate(() => { const g = window.__game, p = g.player; return `x=${p.x.toFixed(0)} y=${p.y.toFixed(0)} hp=${p.hp} en=${p.energy} st=${p.state} gnd=${p.onGround} dead=${p.dead} aw=${g.awaken.toFixed(2)} seeds=${g.stats.seeds} fps~${(window.__fps || 0).toFixed(0)}`; });
   // all waits are in game time, so the test behaves the same however slow software rendering is
   const gwait = async (ms) => { const t0 = await pg.evaluate(() => window.__game.time); await pg.waitForFunction((t) => window.__game.time >= t, t0 + ms / 1000, { timeout: 180000, polling: 16 }); };
+  if (process.env.TRACE) await pg.evaluate((v) => { window.__trace = v; }, +process.env.TRACE);
   for (const step of sc.steps) {
     const [op, a, c] = step;
     if (op === 'wait') await gwait(a);
@@ -30,7 +31,7 @@ const S = require('./scenarios.js');
     else if (op === 'js') await pg.evaluate(a);
     else if (op === 'bot') { // ['bot', '(g,p,K,s,t)=>...', maxGameSeconds] — a per-frame controller poking the key set directly
       const r = await pg.evaluate(([src, maxT]) => new Promise((res) => { const fn = eval(src), g = window.__game, t0 = g.time, K = g.input.keys, s = {};
-        const tick = () => { let r; try { r = fn(g, g.player, K, s, g.time - t0); } catch (e) { r = 'ERR ' + e.message; } if (r || g.time - t0 > maxT) { for (const k of ['KeyA', 'KeyD', 'Space', 'ShiftLeft', 'KeyJ', 'KeyE', 'KeyS']) K.delete(k); res(r || 'timeout'); } else requestAnimationFrame(tick); }; tick(); }), [a, c || 20]);
+        let nt = 0; const TR = window.__trace; const tick = () => { let r; const p = g.player, tt = g.time - t0; if (TR && tt >= nt) { nt = tt + TR; console.log(tt.toFixed(2), p.x.toFixed(0), p.y.toFixed(0), p.state, 'w' + p.wallDir, 'vx' + p.vx.toFixed(0), 'vy' + p.vy.toFixed(0), [...K].join('+')); } try { r = fn(g, g.player, K, s, g.time - t0); } catch (e) { r = 'ERR ' + e.message; } if (r || g.time - t0 > maxT) { for (const k of ['KeyA', 'KeyD', 'Space', 'ShiftLeft', 'KeyJ', 'KeyE', 'KeyS']) K.delete(k); res(r || 'timeout'); } else requestAnimationFrame(tick); }; tick(); }), [a, c || 20]);
       console.log('bot -> ' + r + ' :: ' + await st());
     }
     else if (op === 'log') console.log((a || '') + ' :: ' + await st());

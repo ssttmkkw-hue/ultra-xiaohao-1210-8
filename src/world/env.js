@@ -27,11 +27,11 @@ const Z = [
     grade: { gain: [0.98, 0.98, 1.04], sat: 0.78, contrast: 1.06, vig: 0.5, shadow: [0.008, 0.0, 0.022], high: [0.0, 0.0, 0.02] },
   },
   { // 3 temple (awakened) — dawn gold and living green
-    skyTop: hex('#ffe9b0'), skyMid: hex('#f0c88a'), skyBot: hex('#5a6a52'), glowCol: hex('#fff6d0'), glow: [0.5, 0.92, 0.6, 1.0],
+    skyTop: hex('#f2d596'), skyMid: hex('#dcae74'), skyBot: hex('#5a6a52'), glowCol: hex('#ffe9b4'), glow: [0.5, 0.92, 0.55, 0.5],
     amb: [0.98, 0.94, 0.82], skyAmb: [0.36, 0.30, 0.12], ao: 0.25,
     key: [0.1, 1.0, 1], keyCol: [1.0, 0.9, 0.65],
     fog: hex('#e9cf96'), fogNear: hex('#4c5a3c'),
-    bloom: 0.95, thresh: 0.74,
+    bloom: 0.7, thresh: 0.8,
     grade: { gain: [1.06, 1.0, 0.92], sat: 1.14, contrast: 1.05, vig: 0.3, shadow: [0.0, 0.01, 0.0], high: [0.05, 0.03, -0.02] },
   },
 ];

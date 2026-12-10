@@ -30,7 +30,7 @@ function boot() {
     game.skipIntro = true;
     if (Q.get('x')) { const zx = +Q.get('x'); game.player.place(zx, +(Q.get('y') || 1000)); game.cam.snap(game.player); if (zx > 6000) game.ensureZone(1, true); if (zx > 10800) game.ensureZone(2, true); }
     if (Q.get('z')) { game.cam.override = { x: game.player.x + (+Q.get('ox') || 0), y: game.player.y - 30 + (+Q.get('oy') || 0), zoom: +Q.get('z'), w: 1 }; game.cam.zoom = +Q.get('z'); game.cam.x = game.cam.override.x; game.cam.y = game.cam.override.y; }
-    if (Q.get('aw')) game.awaken = +Q.get('aw');
+    if (Q.get('aw')) { game.awaken = +Q.get('aw'); const E = game.ents; E.boss.defeated = true; E.heart.open = game.awaken; E.heart.rad = 0.42 * game.awaken; for (const l of E.lanterns) l.sacred = true; }
     ui.ready(); ui.start();
   } else ui.ready();
   last = performance.now(); requestAnimationFrame(frame);
@@ -43,7 +43,7 @@ function frame(now) {
   ui.update(dt);
   if (!game.paused) {
     const steps = dt > 0.02 ? 2 : 1;   // substeps keep the physics stable on slow frames
-    for (let i = 0; i < steps; i++) game.update(dt / steps);
+    for (let i = 0; i < steps; i++) { game.update(dt / steps); input.consume(); }
     audio.update(dt, { zone: game.zw, awaken: game.awaken, water: game.waterLevel || 0, intensity: game.fight ? 1 : 0, title: ui.state !== 'play' });
   }
   game.render(game.paused ? 0 : dt);
