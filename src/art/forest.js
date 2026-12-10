@@ -279,11 +279,11 @@ export function* forestArt(bd, q) {
       bd.add('ff1', c, 700 + k * 720 + r() * 250, 1100, -cw / 2, 240 + r() * 30, { alpha: 0.96 });
     }
     yield;
-    for (const cx of [2460, 5350]) { // very near trunks
+    for (const cx of [1960, 5350]) { // very near trunks: slim, so they pass over the hero in a blink
       const cw = 420, ch = 1500; let [c, g] = mk(cw, ch, 0.35 * A); const rr = RNG(cx);
-      trunk(g, { x: cw / 2, top: -10, bottom: ch + 10, wTop: 110, wBot: 160, lean: (rr() - 0.5) * 160, seed: cx, detail: 0.3, pal: { dark: [172, 40, 2.5], mid: [168, 36, 4], lite: [160, 30, 7], rim: [60, 40, 20], moss: [140, 40, 8] }, moss: 0.4, flare: 120 });
+      trunk(g, { x: cw / 2, top: -10, bottom: ch + 10, wTop: 64, wBot: 92, lean: (rr() - 0.5) * 160, seed: cx, detail: 0.3, pal: { dark: [172, 40, 2.5], mid: [168, 36, 4], lite: [160, 30, 7], rim: [60, 40, 20], moss: [140, 40, 8] }, moss: 0.4, flare: 70 });
       c = blur(c, 5 * A);
-      bd.add('ff2', c, cx, 1010, -cw / 2, -ch / 2);
+      bd.add('ff2', c, cx, 1010, -cw / 2, -ch / 2, { alpha: 0.9 });
     }
   }
 }

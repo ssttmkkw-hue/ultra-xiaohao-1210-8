@@ -592,7 +592,6 @@ export class Entities {
     add({ type: 'umbra', x: 14700, y: 1560 });
     // falling water in the play plane
     add({ type: 'fall', x: 10668, y0: 2020, y1: 2478, w: 50, c: [0.62, 0.86, 1.0], a: 0.85, loud: 1 });
-    add({ type: 'fall', x: 2660, y0: 1052, y1: 1239, w: 16, c: [0.8, 0.95, 0.9], a: 0.6, loud: 0.3 });
     // small lives that take flight when the hero comes near
     const r = RNG(4242);
     for (let x = 1180; x < 6300; x += 240 + r() * 260) { const gy = t.groundBelow(x, 300, 1100); if (gy === null || gy > 1290) continue; add({ type: 'moth', x, y: gy - 10 - r() * 34, c: r() < 0.6 ? [0.8, 0.95, 1] : [1, 0.95, 0.7] }); }

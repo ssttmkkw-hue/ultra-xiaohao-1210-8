@@ -34,12 +34,13 @@ module.exports = {
 module.exports.dbg = { q: '?q=low&x=3900&y=1150', steps: [NOFOE, ['wait', 300], ['log', 'a'], ['down', 'R'], ['wait', 400], ['log', 'b'], ['wait', 400], ['log', 'c'], ['wait', 400], ['log', 'd'], ['wait', 400], ['log', 'e'], ['wait', 800], ['log', 'f'], ['js', 'console.log(JSON.stringify(__game.checkpoint), __game.stats.deaths, __game.player.safeX)']] };
 
 // walk / jump through a list of waypoints [x, y] (standing positions)
-const hopper = (wps) => `(g,p,K,s,t)=>{ const W=${JSON.stringify(wps)}; s.i=s.i||0; if(p.dead) return 'dead at wp '+s.i; if(s.i>=W.length) return 'done t='+t.toFixed(1); const [wx,wy]=W[s.i];
-  if(p.onGround && Math.abs(p.y-wy)<12 && Math.abs(p.x-wx)<34){ s.i++; return; }
+const hopper = (wps) => `(g,p,K,s,t)=>{ const W=${JSON.stringify(wps)}; s.i=s.i||0; if(p.dead) return 'dead at wp '+s.i; if(s.i>=W.length) return 'done t='+t.toFixed(1); const [wx,wy,ty=12]=W[s.i];
+  if(p.onGround && Math.abs(p.y-wy)<ty && Math.abs(p.x-wx)<34){ s.i++; return; }
+  if(p.onGround && Math.abs(p.vx)<20 && Math.abs(wx-p.x)>40){ s.st=(s.st||0)+1; } else s.st=0;
   if(K.has('Space') && t>(s.hold||0)){ K.delete('Space'); s.rel=t+0.04; }
   const press=()=>{ if(!K.has('Space') && t>(s.rel||0)){ K.add('Space'); s.hold=t+0.34; return true; } };
   const dx=wx-p.x, d=Math.sign(dx); K.delete('KeyA'); K.delete('KeyD'); if(Math.abs(dx)>6) K.add(dx>0?'KeyD':'KeyA');
-  if(p.onGround){ if((wy < p.y-12 && Math.abs(dx)<190) || (Math.abs(dx)>40 && g.terrain.groundBelow(p.x+d*24, p.y-12, 70)===null && !p.oneway(p.x+d*24,p.y-2,p.y+60))) press(); }
+  if(p.onGround){ if(s.st>6 || (wy < p.y-12 && Math.abs(dx)<190) || (Math.abs(dx)>40 && g.terrain.groundBelow(p.x+d*24, p.y-12, 70)===null && !p.oneway(p.x+d*24,p.y-2,p.y+60))) press(); }
   else if(p.state==='wall') press();
   else if(p.vy>-60 && p.canDouble && p.y > wy-16) press(); }`;
 const strike = (x, y, n = 1) => { const a = [['tp', x, y], ['wait', 700], ['js', '__game.player.facing = 1']]; for (let i = 0; i < n; i++) a.push(['tap', 'A', 80], ['wait', 600]); return a; };
@@ -70,4 +71,11 @@ Object.assign(module.exports, {
   boss: { q: '?q=low&x=14060&y=1740', steps: [['wait', 400], ['down', 'R'], ['wait', 600], ['up', 'R'], ['wait', 3200], ['shot', 'boss_rise'], ['bot', bossBot, 150], ['js', ST], ['shot', 'boss_dead'],
     ['js', '__game.player.place(14600, 1748)'], ['wait', 600], ['down', 'R'], ['wait', 250], ['up', 'R'], ['hold', 'B', 800], ['js', ST], ['wait', 3000], ['shot', 'rit3'], ['wait', 3500], ['shot', 'rit6'], ['wait', 3500], ['shot', 'rit10'], ['wait', 4000], ['js', ST], ['shot', 'rit14'], ['wait', 4000], ['shot', 'rit18']] },
 });
-
+Object.assign(module.exports, {
+  route1: { q: '?q=low&skip=1', steps: [NOFOE, ['wait', 400], ['bot', hopper([[2000, 1200, 400], [2200, 1103, 30], [2450, 1010, 30], [2700, 1236, 400], [2834, 1221, 30], [2982, 1219, 30], [3112, 1225, 30], [3400, 1190, 400], [3900, 1184, 400]]), 60]] },
+  route2: { q: '?q=low&x=5173&y=760', steps: [NOFOE, ['wait', 400], ['bot', hopper([[5500, 897, 60], [5700, 1041, 60], [5960, 1184, 60]]), 30]] },
+  route3: { q: '?q=low&x=8700&y=2360', steps: [NOFOE, ['wait', 400], ['bot', hopper([[9300, 2442, 80]]), 30]] },
+  route4: { q: '?q=low&x=10240&y=2390', steps: [NOFOE, ['wait', 400], ['bot', hopper([[10446, 2342, 24], [10565, 2190, 30], [11060, 2430, 90]]), 40]] },
+  route5: { q: '?q=low&x=11300&y=1700', steps: [NOFOE, ['wait', 400], ['bot', hopper([[11700, 1712, 30], [11850, 1640, 20], [12000, 1588, 20], [12150, 1640, 20], [12300, 1712, 30], [12800, 1712, 40], [13120, 1712, 40]]), 40]] },
+});
+module.exports.zones = { q: '?q=low&skip=1', steps: [NOFOE, ['wait', 500], ['tp', 12000, 1700], ['wait', 2500], ['js', `console.log('loaded', JSON.stringify(__game.zoneLoaded || __game.loaded || Object.keys(__game.bd.layers || {}).length))`], ['shot', 'z_temple'], ['tp', 3000, 1150], ['wait', 6000], ['shot', 'z_forest_back'], ['tp', 7700, 2350], ['wait', 4000], ['shot', 'z_cave_back'], ['log', 'done']] };

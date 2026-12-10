@@ -89,7 +89,7 @@ export class UI {
   markQ(q) { for (const b of this.menu.querySelectorAll('[data-q]')) b.classList.toggle('sel', b.dataset.q === q); }
   setQuality(q) { localStorage.setItem('xg.quality', q); this.R.setQuality(q); this.G.q.parts = { high: 1, medium: 0.65, low: 0.35 }[q]; this.markQ(q); }
   togglePause(v) {
-    if (this.state !== 'play') return; const on = v ?? !this.G.paused; this.G.paused = on; this.menu.classList.toggle('on', on);
+    if (this.state !== 'play') return; const on = v ?? !this.G.paused; this.G.paused = on; this.menu.classList.toggle('on', on); this.pad.classList.toggle('hid', on);
     if (this.audio) { if (on) this.audio.suspend(); else this.audio.resume(); }
   }
   // ---------------- messages ----------------

@@ -89,3 +89,5 @@ html,body{margin:0;height:100%;background:#050b0b;overflow:hidden;touch-action:n
 .tb.atk{right:calc(max(26px,env(safe-area-inset-right)) + 74px);bottom:calc(max(30px,env(safe-area-inset-bottom)) + 78px)}
 .tb.bur{right:max(20px,env(safe-area-inset-right));bottom:calc(max(30px,env(safe-area-inset-bottom)) + 100px)}
 @media (max-height:420px){.card{top:10%}.hint{bottom:70px}.title .tt{margin-top:-30vh}}
+
+.pad.hid { display: none !important; }
