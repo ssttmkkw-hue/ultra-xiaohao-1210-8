@@ -67,3 +67,8 @@ export function hex(h) { // "#rrggbb" -> [r,g,b] 0..1
 }
 export const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 export const css3 = (c, a = 1) => `rgba(${(c[0] * 255) | 0},${(c[1] * 255) | 0},${(c[2] * 255) | 0},${a})`;
+// Preferences: storage can be missing or throw (private mode, sandboxed frames) — never let that stop the game
+export const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* not persisted */ } },
+};

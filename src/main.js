@@ -3,15 +3,20 @@ import { Input } from './core/input.js';
 import { Game } from './game/game.js';
 import { UI } from './ui/ui.js';
 import { AudioEngine } from './audio/audio.js';
+import { store } from './core/util.js';
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
-const R = new Renderer(canvas);
-const quality = Q.get('q') || localStorage.getItem('xg.quality') || (matchMedia('(pointer:coarse)').matches ? 'medium' : 'high');
+let R;
+try { R = new Renderer(canvas); if (!R.gl) throw new Error('no WebGL2'); } catch (e) {
+  document.getElementById('ui').innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#e9e2c8;font:16px/2 serif;letter-spacing:.2em;padding:24px">这片森林需要 WebGL2 才能醒来<br><span style="opacity:.6;font-size:12px">请使用较新的 Chrome / Edge / Firefox / Safari 打开</span></div>';
+  throw e;
+}
+const quality = Q.get('q') || store.get('xg.quality') || (matchMedia('(pointer:coarse)').matches ? 'medium' : 'high');
 R.setQuality(quality);
 const input = new Input();
 const audio = new AudioEngine();
-audio.setVolume(+(localStorage.getItem('xg.vol') ?? 80) / 100);
+audio.setVolume(+(store.get('xg.vol') ?? 80) / 100);
 const unlock = () => audio.unlock();
 addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
 const game = new Game(R, input, audio);

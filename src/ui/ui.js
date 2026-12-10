@@ -1,3 +1,4 @@
+import { store } from '../core/util.js';
 // Quiet interface: petals for life, seeds for energy, a line of text only when it helps.
 const PETAL = 'M0 0 C-7 -9 -6 -22 0 -30 C6 -22 7 -9 0 0Z';
 const SEED = 'M0 -9 C7 -3 6 7 0 10 C-6 7 -7 -3 0 -9Z';
@@ -53,8 +54,8 @@ export class UI {
       if (b.dataset.a === 'fs') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); }
       if (b.dataset.q) this.setQuality(b.dataset.q);
     });
-    this.vol = this.menu.querySelector('[data-k=vol]'); this.vol.value = +(localStorage.getItem('xg.vol') ?? 80);
-    this.vol.oninput = () => { localStorage.setItem('xg.vol', this.vol.value); audio && audio.setVolume(this.vol.value / 100); };
+    this.vol = this.menu.querySelector('[data-k=vol]'); this.vol.value = +(store.get('xg.vol') ?? 80);
+    this.vol.oninput = () => { store.set('xg.vol', this.vol.value); audio && audio.setVolume(this.vol.value / 100); };
     this.markQ(R.qname || 'high');
     // ending
     this.end = el('div', 'end', `<div class="panel"><h2>万物复苏</h2><i></i><p class="sub">THE &nbsp;HEART &nbsp;WAKES</p><p class="story">沉睡的森林，重新开始呼吸。</p><div class="stats"></div><button data-a="stay">继续漫步</button><button data-a="again">再来一次</button></div>`);
@@ -87,7 +88,7 @@ export class UI {
   }
   // ---------------- menu ----------------
   markQ(q) { for (const b of this.menu.querySelectorAll('[data-q]')) b.classList.toggle('sel', b.dataset.q === q); }
-  setQuality(q) { localStorage.setItem('xg.quality', q); this.R.setQuality(q); this.G.q.parts = { high: 1, medium: 0.65, low: 0.35 }[q]; this.markQ(q); }
+  setQuality(q) { store.set('xg.quality', q); this.R.setQuality(q); this.G.q.parts = { high: 1, medium: 0.65, low: 0.35 }[q]; this.markQ(q); }
   togglePause(v) {
     if (this.state !== 'play') return; const on = v ?? !this.G.paused; this.G.paused = on; this.menu.classList.toggle('on', on); this.pad.classList.toggle('hid', on);
     if (this.audio) { if (on) this.audio.suspend(); else this.audio.resume(); }
