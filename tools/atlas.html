@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#3a4a58">
+<script type="module">
+const mod = new URLSearchParams(location.search).get('m') || 'things';
+const R = { tex: (c) => { c.style.cssText = 'display:block;width:1400px;image-rendering:auto'; document.body.appendChild(c); return { t: null }; } };
+const q = { art: 1 };
+if (mod === 'things') { const m = await import('../src/art/things.js'); m.thingSprites(R, q, { ents: [{ type: 'mural', order: [2, 0, 1] }] }); }
+if (mod === 'cave') { const m = await import('../src/art/cave.js'); m.caveSprites(R, q); }
+if (mod === 'temple') { const m = await import('../src/art/temple.js'); m.templeSprites(R, q); }
+window.__frames = 3;
+</script>

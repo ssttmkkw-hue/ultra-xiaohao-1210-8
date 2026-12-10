@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><body style="margin:0;background:#16302c">
+<canvas id="c" width="1500" height="760"></canvas>
+<script type="module">
+import { Hero } from '../src/game/hero.js';
+const R = { tex: () => ({ t: null }), updateTex() {} };
+const out = document.getElementById('c').getContext('2d');
+const base = () => ({ x: 0, y: 0, visY: 0, vx: 0, vy: 0, facing: 1, onGround: true, state: 'idle', stateT: 0, runPhase: 0, attackT: 0, attackDur: 0.27, charge: 0, burstT: 0, invT: 0 });
+const cases = [
+  ['idle', (p, t) => {}],
+  ['walk', (p, t, dt) => { p.state = 'run'; p.vx = 120; p.x += p.vx * dt; p.runPhase += p.vx * dt / 10; }],
+  ['run', (p, t, dt) => { p.state = 'run'; p.vx = 300; p.x += p.vx * dt; p.runPhase += p.vx * dt / 13; }],
+  ['rise', (p, t, dt) => { p.state = 'rise'; p.onGround = false; p.vx = 200; p.vy = -400; p.x += p.vx * dt; p.y += p.vy * dt; }],
+  ['fall', (p, t, dt) => { p.state = 'fall'; p.onGround = false; p.vx = 150; p.vy = 600; p.x += p.vx * dt; p.y += p.vy * dt; }],
+  ['land', (p, t, dt) => { p.state = 'land'; p.stateT = 0.04; }],
+  ['djump', (p, t, dt) => { p.state = 'djump'; p.onGround = false; p.stateT = 0.05; p.vy = -500; p.y += p.vy * dt; }],
+  ['dash', (p, t, dt) => { p.state = 'dash'; p.onGround = false; p.vx = 780; p.x += p.vx * dt; }],
+  ['wall', (p, t, dt) => { p.state = 'wall'; p.onGround = false; p.vy = 120; p.y += p.vy * dt; }],
+  ['walljump', (p, t, dt) => { p.state = 'walljump'; p.onGround = false; p.vx = 390; p.vy = -500; p.x += p.vx * dt; p.y += p.vy * dt; }],
+  ['hurt', (p, t, dt) => { p.state = 'hurt'; p.onGround = false; p.vx = -200; p.x += p.vx * dt; }],
+  ['attack', (p, t, dt) => { p.attackT = 0.14; }],
+  ['charge', (p, t, dt) => { p.charge = 0.9; }],
+  ['burst', (p, t, dt) => { p.burstT = 0.38; }],
+  ['idle-left', (p, t, dt) => { p.facing = -1; }],
+];
+let i = 0;
+for (const [name, fn] of cases) {
+  const h = new Hero(R), p = base();
+  for (let k = 0; k < 50; k++) { fn(p, k / 60, 1 / 60); h.update(1 / 60, p); }
+  const cx = (i % 8) * 186, cy = Math.floor(i / 8) * 380;
+  out.fillStyle = i % 2 ? '#1b3a35' : '#16302c'; out.fillRect(cx, cy, 186, 380);
+  out.drawImage(h.c, cx - 138, cy + 10, h.c.width, h.c.height);
+  out.fillStyle = '#cfe'; out.font = '14px sans-serif'; out.fillText(name, cx + 8, cy + 20);
+  i++;
+}
+window.__frames = 10;
+</script></body></html>
